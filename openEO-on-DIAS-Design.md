@@ -35,7 +35,24 @@ It should be noted that we are not yet sure whether this choice is optimal, as t
 
 Our preference would be to have a 'serverless' or managed Kubernetes option in the DIAS's, where most of the complexity is hidden by the specialized IT companies that operate public clouds. 
 
+The following diagram gives an overview of the current deployment:
 
+![deploymnet diagram](https://raw.githubusercontent.com/Open-EO/openeo-geotrellis-kubernetes/master/openEO-DIAS-deployment.png)
 
+# Lessons learned
 
+## Kubernetes
+
+The developer friendly definition of resources in Kubernetes is one of its strong points, and that is really visible in the very few and simple configuration files that define the complete setup. As a result of using the 'configuration as code' paradigm, our deployment is fully reproducible, while git takes care of versioning.
+
+Also the setup of Kubernetes itself was relatively straightforward, and the [guide](https://creodias.eu/faq-other/-/asset_publisher/SIs09LQL6Gct/content/how-to-configure-kubernetes) provided by CreoDIAS worked. Note that this doesn't prove that Kubernetes itself will also be easy to operate.
+
+For scalability, we tested and confirmed that new VM's can be added to the Kubernetes cluster dynamically, without downtime.
+
+## Data access
+For data access, we configured a Sentinel-2 L2A collection, backed by the full CreoDIAS catalog. In this case we still read the JPEG2000 files from a mounted directory, but we plan to switch to accessing object storage directly. Performance benchmarks do still need to be carried out, possibly using different versions of JPEG2000 libraries in GDAL.
+
+As users of Copernicus data on DIAS, it is unfortunate that data is provided in many different formats (Sentinel-1 uses uncompressed, non-cloud optimized Geotiff, Sentinel-2 uses JPEG2000, Sentinel-3/5p uses NetCDF). The result is that access to all these formats needs to be tested and tuned, which impacts the final quality that a user will experience. 
+
+We also note that not all data is available: rolling time windows are used, and availability depends on geographic location. 
 
