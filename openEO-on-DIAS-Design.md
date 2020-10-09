@@ -56,3 +56,9 @@ As users of Copernicus data on DIAS, it is unfortunate that data is provided in 
 
 We also note that not all data is available: rolling time windows are used, and availability depends on geographic location. 
 
+## Scalability
+
+Scalability is important to allow processing global datasets. We already mentioned that our cluster can be expanded on demand.
+We have also been running tests and benchmarks on Spark, to assess performance. The advantage of Spark is that it keeps data in memory, and only falls back to disk caching when memory is full. This greatly improves performance compared to more traditional workflows, where subsequent processing steps involve reading from and writing to disk at each step. In practice, we do note that the 'working dataset' should not drastically exceed memory available in Spark: this will cause a too large reliance on disk, and slow down the overall processing. In some cases, we've seen node failures because the dataset can even exceed available hard disk space. (Which is not unimaginable given the size of Copernicus data archives.)
+
+Based on these observations, we want to design the processing system to work in a tile based manner, so that Spark jobs can be made to process a spatially limited region (for instance the size of a Sentinel-2 tile: ~ 100km x 100km). We note that this can still correspond to huge data requirements, given the high resolutions in space and time, and the fact that data from multiple sensors can be combined.
